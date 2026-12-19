@@ -95,10 +95,10 @@ export default definePlugin({
         }
         if (c.mode === 'jaas') {
           const token = jaasToken(c, room, who, now(), TOKEN_TTL_MS)
-          return jaasUrl(c.appId, room, token)
+          return jaasUrl(c.appId, room, token, b.title)
         }
         const token = jitsiToken(c, room, who, now(), TOKEN_TTL_MS)
-        return jitsiUrl(c.baseUrl, room, token)
+        return jitsiUrl(c.baseUrl, room, token, b.title)
       },
     })
   },

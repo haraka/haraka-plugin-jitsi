@@ -3,6 +3,7 @@ import { generateKeyPairSync, verify } from 'node:crypto'
 import { describe, it } from 'node:test'
 
 import { jaasToken, jaasUrl } from '../lib/jaas.js'
+import { subjectFragment } from '../lib/subject.js'
 import { jitsiToken, jitsiUrl } from '../lib/self-hosted.js'
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
@@ -148,5 +149,42 @@ describe('jitsiToken (self-hosted)', () => {
     assert.equal(url.origin, 'https://meet.example')
     assert.equal(url.pathname, '/room1')
     assert.equal(url.searchParams.get('jwt'), 'T')
+  })
+})
+
+describe('subjectFragment', () => {
+  it('is empty without a title', () => {
+    assert.equal(subjectFragment(''), '')
+    assert.equal(subjectFragment('   '), '')
+  })
+
+  it('is a JSON string in a Jitsi config setting that survives any character', () => {
+    const title = 'Q&A "launch" #2 / café 🎉'
+    const fragment = subjectFragment(title)
+    const value = new URLSearchParams(fragment.slice(1)).get('config.subject')
+    assert.equal(JSON.parse(value), title)
+    assert.match(fragment, /^#config\.subject=[A-Za-z0-9%._~-]+$/)
+  })
+
+  it('cuts a long title without splitting a character', () => {
+    const value = new URLSearchParams(
+      subjectFragment('🎉'.repeat(500)).slice(1),
+    ).get('config.subject')
+    assert.equal(JSON.parse(value), '🎉'.repeat(120))
+  })
+
+  it('goes after the token in both URLs', () => {
+    const jaas = new URL(jaasUrl('app', 'r', 'T', 'Planning'))
+    assert.equal(jaas.searchParams.get('jwt'), 'T')
+    assert.equal(
+      JSON.parse(new URLSearchParams(jaas.hash.slice(1)).get('config.subject')),
+      'Planning',
+    )
+    const own = new URL(jitsiUrl('https://meet.example', 'r', 'T', 'Planning'))
+    assert.equal(own.searchParams.get('jwt'), 'T')
+    assert.equal(
+      JSON.parse(new URLSearchParams(own.hash.slice(1)).get('config.subject')),
+      'Planning',
+    )
   })
 })

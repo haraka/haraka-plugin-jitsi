@@ -140,7 +140,7 @@ const jwtOf = (url) => {
   return new URL(url).searchParams.get('jwt')
 }
 const GUEST_LINK =
-  /^https:\/\/8x8\.vc\/vpaas-magic-cookie-test\/alice-video-[A-Za-z0-9_-]{22}\?jwt=[A-Za-z0-9_.-]+$/
+  /^https:\/\/8x8\.vc\/vpaas-magic-cookie-test\/alice-video-[A-Za-z0-9_-]{22}\?jwt=[A-Za-z0-9_.-]+(#config\.subject=[A-Za-z0-9%._~-]+)?$/
 
 describe('the jitsi plugin with a JaaS account', () => {
   /** @type {Suite} */
@@ -252,6 +252,14 @@ describe('the jitsi plugin with a JaaS account', () => {
     assert.equal(r.status, 302)
     const loc = r.headers.get('location')
     assert.match(loc, GUEST_LINK)
+    // the meeting shows the booking's title, not the room name
+    const subject = JSON.parse(
+      new URLSearchParams(new URL(loc).hash.slice(1)).get('config.subject'),
+    )
+    assert.ok(
+      subject.length > 0 &&
+        !subject.includes(new URL(loc).pathname.split('/').pop()),
+    )
     jaasGuestPath = loc
     const { ok, claims } = verified(jwtOf(loc))
     assert.ok(
@@ -326,7 +334,7 @@ describe('the jitsi plugin, self-hosted', () => {
       )
       assert.match(
         url,
-        /^https:\/\/meet\.example\/pg-abc\?jwt=[A-Za-z0-9_.-]+$/,
+        /^https:\/\/meet\.example\/pg-abc\?jwt=[A-Za-z0-9_.-]+#config\.subject=%22T%22$/,
       )
       const b = url.split('?jwt=')[1].split('.')[1]
       const claims = JSON.parse(
