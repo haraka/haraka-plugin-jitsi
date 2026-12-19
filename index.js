@@ -1,6 +1,6 @@
 import { definePlugin } from 'haraka'
 import { joinPaths, videoProviderRef } from 'haraka/core'
-import { jaasToken, jaasUrl } from './lib/jaas.js'
+import { jaasRoom, jaasToken, jaasUrl } from './lib/jaas.js'
 import { jitsiToken, jitsiUrl } from './lib/self-hosted.js'
 
 /**
@@ -49,22 +49,33 @@ export default definePlugin({
   setup(env) {
     /** @type {JitsiConfig} */
     const cfg = env.config.main
-    const log = env.log
     const now = () => Date.now()
 
-    const check = () => {
+    /**
+     * The config as the chosen mode needs it; throws, naming what is missing, when it cannot be used. Read again on
+     * every join, so an operator who fixes jitsi.ini needs no plugin reload for it to take effect.
+     * @returns {{ mode: 'jaas', appId: string, kid: string, privateKey: string }
+     *   | { mode: 'self-hosted', baseUrl: string, appId: string, appSecret: string }}
+     */
+    const checked = () => {
       if (cfg.mode === 'jaas') {
-        if (!cfg.app_id || !cfg.kid || !cfg.private_key)
+        const { app_id: appId, kid, private_key: privateKey } = cfg
+        if (!appId || !kid || !privateKey) {
           throw new Error(
             'jitsi.ini [main]: jaas needs app_id, kid and private_key',
           )
-      } else if (!cfg.base_url || !cfg.app_id || !cfg.app_secret) {
+        }
+        return { mode: 'jaas', appId, kid, privateKey }
+      }
+      const { base_url: baseUrl, app_id: appId, app_secret: appSecret } = cfg
+      if (!baseUrl || !appId || !appSecret) {
         throw new Error(
           'jitsi.ini [main]: self-hosted needs base_url, app_id and app_secret',
         )
       }
+      return { mode: 'self-hosted', baseUrl, appId, appSecret }
     }
-    check()
+    checked()
 
     /** The room of a booking: its page's slug and the booking's id, so one booking never shares a room with another. */
     const roomOf = (/** @type {{ slug: string, id: string }} */ b) =>
@@ -74,7 +85,7 @@ export default definePlugin({
       id: 'jitsi',
       meeting: async (b) => joinPaths(b.slug, b.token),
       join: async (b, role) => {
-        check()
+        const c = checked()
         const room = roomOf(b)
         const host = role === 'host'
         const who = {
@@ -82,30 +93,18 @@ export default definePlugin({
           name: host ? 'Host' : 'Guest',
           moderator: host,
         }
-        const ttl = TOKEN_TTL_MS
-        if (cfg.mode === 'jaas') {
+        if (c.mode === 'jaas') {
           const token = jaasToken(
-            { appId: cfg.app_id, kid: cfg.kid, privateKey: cfg.private_key },
-            `${cfg.app_id}/${room}`,
+            c,
+            jaasRoom(c.appId, room),
             who,
             now(),
-            ttl,
+            TOKEN_TTL_MS,
           )
-          log.debug(`jaas meeting for ${room}`)
-          return jaasUrl(cfg.app_id, room, token)
+          return jaasUrl(c.appId, room, token)
         }
-        const token = jitsiToken(
-          {
-            baseUrl: cfg.base_url,
-            appId: cfg.app_id,
-            appSecret: cfg.app_secret,
-          },
-          room,
-          who,
-          now(),
-          ttl,
-        )
-        return jitsiUrl(cfg.base_url, room, token)
+        const token = jitsiToken(c, room, who, now(), TOKEN_TTL_MS)
+        return jitsiUrl(c.baseUrl, room, token)
       },
     })
   },

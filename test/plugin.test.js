@@ -7,6 +7,14 @@ import { after, before, describe, it } from 'node:test'
 import { clockServiceRef, definePlugin, videoProviderRef } from 'haraka'
 import { createServer } from 'haraka-suite'
 import jitsi from '../index.js'
+import { hasSeam } from './seam.mjs'
+
+if (!(await hasSeam())) {
+  console.log(
+    'skip: the server tests need haraka 4.0.0-alpha.18 (the video call provider interface)',
+  )
+  process.exit(0)
+}
 
 const ALICE = { username: 'alice@cal.test', password: 'alice-cal-password' }
 const BOB = { username: 'bob@cal.test', password: 'bob-cal-password' }

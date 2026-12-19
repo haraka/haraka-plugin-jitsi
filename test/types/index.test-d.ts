@@ -1,3 +1,5 @@
+// Runs once haraka exports the video call provider interface (4.0.0-alpha.18).
+// `test:types` checks that this plugin's definitions and the interface it implements agree.
 import type { VideoProvider, VideoRole } from 'haraka/core'
 import jitsi from '../../index.js'
 

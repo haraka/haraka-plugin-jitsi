@@ -5,7 +5,27 @@
     "target": "es2024",
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "allowJs": true,
+    "checkJs": true,
+    "types": [
+      "node"
+    ],
+    "rootDir": "../..",
+    "paths": {
+      "haraka": [
+        "../../node_modules/haraka/types/index.d.ts"
+      ],
+      "haraka/core": [
+        "../../node_modules/haraka/types/core/index.d.ts"
+      ],
+      "haraka-suite": [
+        "../../node_modules/haraka-suite/types/index.d.ts"
+      ]
+    }
   },
-  "include": ["./*.ts"]
+  "include": [
+    "./*.ts",
+    "../../index.js",
+    "../../lib/*.js"
+  ]
 }

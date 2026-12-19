@@ -23,7 +23,7 @@
     "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"index.js\" --test-coverage-include=\"lib/*.js\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.js",
     "versions": "npx npm-dep-mgr check",
     "versions:fix": "npx npm-dep-mgr update",
-    "test:types": "npm run types && tsc -p test/types",
+    "test:types": "npm run types && node tools/check-types.js",
     "types": "tsc -p tsconfig.json",
     "prepack": "npm run types"
   },
@@ -46,13 +46,13 @@
   },
   "homepage": "https://github.com/haraka/haraka-plugin-jitsi#readme",
   "peerDependencies": {
-    "haraka": ">=4.0.0-alpha.17"
+    "haraka": ">=4.0.0-alpha.18"
   },
   "devDependencies": {
     "@haraka/eslint-config": "^3.0.1",
     "@types/node": "^26.6.11",
-    "haraka": "4.0.0-alpha.17",
-    "haraka-suite": "4.0.0-alpha.17",
+    "haraka": "4.0.0-alpha.18",
+    "haraka-suite": "4.0.0-alpha.18",
     "typescript": "^7.0.2"
   },
   "prettier": {
