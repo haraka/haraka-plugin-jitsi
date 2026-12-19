@@ -1,6 +1,6 @@
 {
   "name": "haraka-plugin-jitsi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Jitsi video calls for Haraka v4 booking pages (JaaS by 8x8 or self-hosted Jitsi)",
   "main": "./index.js",
   "files": [

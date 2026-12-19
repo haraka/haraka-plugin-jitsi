@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, verify } from 'node:crypto'
 import { describe, it } from 'node:test'
 
-import { jaasRoom, jaasToken, jaasUrl } from '../lib/jaas.js'
+import { jaasToken, jaasUrl } from '../lib/jaas.js'
 import { jitsiToken, jitsiUrl } from '../lib/self-hosted.js'
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
@@ -34,7 +34,7 @@ describe('jaasToken', () => {
     const t = decode(
       jaasToken(
         opts,
-        jaasRoom(opts.appId, 'r1'),
+        'r1',
         { id: 'u1', name: 'Ann', moderator: false },
         1_700_000_000_000,
         60_000,
@@ -50,7 +50,7 @@ describe('jaasToken', () => {
     const t = decode(
       jaasToken(
         opts,
-        jaasRoom(opts.appId, 'r1'),
+        'r1',
         { id: 'u1', name: 'Ann', moderator: false },
         1_700_000_000_000,
         60_000,
@@ -58,7 +58,7 @@ describe('jaasToken', () => {
     )
     assert.equal(t.claims.aud, 'jitsi')
     assert.equal(t.claims.iss, 'chat')
-    assert.equal(t.claims.room, `${opts.appId}/r1`)
+    assert.equal(t.claims.room, 'r1')
     assert.equal(t.claims.exp - t.claims.iat, 60)
     assert.deepEqual(t.claims.context, {
       user: { id: 'u1', name: 'Ann', moderator: false },
@@ -102,11 +102,12 @@ describe('jaasToken', () => {
 })
 
 describe('jaasUrl', () => {
-  it('is the 8x8.vc page of the room under the App ID, with the token in the fragment', () => {
+  it('is the 8x8.vc page of the room under the App ID, with the token in the query string', () => {
     const url = new URL(jaasUrl('vpaas-magic-cookie-test', 'slug-abc', 'T.O.K'))
     assert.equal(url.origin, 'https://8x8.vc')
     assert.equal(url.pathname, '/vpaas-magic-cookie-test/slug-abc')
-    assert.equal(url.hash, '#jwt=T.O.K')
+    assert.equal(url.searchParams.get('jwt'), 'T.O.K')
+    assert.equal(url.hash, '')
   })
 
   it('percent-encodes a room name that is not URL-safe', () => {
@@ -146,6 +147,6 @@ describe('jitsiToken (self-hosted)', () => {
     const url = new URL(jitsiUrl('https://meet.example', 'room1', 'T'))
     assert.equal(url.origin, 'https://meet.example')
     assert.equal(url.pathname, '/room1')
-    assert.equal(url.hash, '#jwt=T')
+    assert.equal(url.searchParams.get('jwt'), 'T')
   })
 })

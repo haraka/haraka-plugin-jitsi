@@ -137,10 +137,10 @@ function verified(token) {
 /** @param {string | null} url */
 const jwtOf = (url) => {
   assert.ok(url)
-  return new URL(url).hash.slice('#jwt='.length)
+  return new URL(url).searchParams.get('jwt')
 }
 const GUEST_LINK =
-  /^https:\/\/8x8\.vc\/vpaas-magic-cookie-test\/alice-video-[A-Za-z0-9_-]{22}#jwt=[A-Za-z0-9_.-]+$/
+  /^https:\/\/8x8\.vc\/vpaas-magic-cookie-test\/alice-video-[A-Za-z0-9_-]{22}\?jwt=[A-Za-z0-9_.-]+$/
 
 describe('the jitsi plugin with a JaaS account', () => {
   /** @type {Suite} */
@@ -260,10 +260,7 @@ describe('the jitsi plugin with a JaaS account', () => {
     )
     assert.equal(claims.aud, 'jitsi')
     assert.equal(claims.iss, 'chat')
-    assert.equal(
-      claims.room,
-      `vpaas-magic-cookie-test/${new URL(loc).pathname.split('/')[2]}`,
-    )
+    assert.equal(claims.room, new URL(loc).pathname.split('/')[2])
     assert.equal(claims.context.user.moderator, false)
     assert.equal(claims.exp - claims.iat, 600)
     assert.equal('email' in claims.context.user, false)
@@ -327,8 +324,11 @@ describe('the jitsi plugin, self-hosted', () => {
         },
         'guest',
       )
-      assert.match(url, /^https:\/\/meet\.example\/pg-abc#jwt=[A-Za-z0-9_.-]+$/)
-      const b = url.split('#jwt=')[1].split('.')[1]
+      assert.match(
+        url,
+        /^https:\/\/meet\.example\/pg-abc\?jwt=[A-Za-z0-9_.-]+$/,
+      )
+      const b = url.split('?jwt=')[1].split('.')[1]
       const claims = JSON.parse(
         Buffer.from(
           b.replace(/-/g, '+').replace(/_/g, '/'),

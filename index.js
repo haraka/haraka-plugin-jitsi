@@ -1,6 +1,6 @@
 import { definePlugin } from 'haraka'
 import { joinPaths, videoProviderRef } from 'haraka/core'
-import { jaasRoom, jaasToken, jaasUrl } from './lib/jaas.js'
+import { jaasToken, jaasUrl } from './lib/jaas.js'
 import { jitsiToken, jitsiUrl } from './lib/self-hosted.js'
 
 /**
@@ -94,13 +94,7 @@ export default definePlugin({
           moderator: host,
         }
         if (c.mode === 'jaas') {
-          const token = jaasToken(
-            c,
-            jaasRoom(c.appId, room),
-            who,
-            now(),
-            TOKEN_TTL_MS,
-          )
+          const token = jaasToken(c, room, who, now(), TOKEN_TTL_MS)
           return jaasUrl(c.appId, room, token)
         }
         const token = jitsiToken(c, room, who, now(), TOKEN_TTL_MS)
