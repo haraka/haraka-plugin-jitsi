@@ -14,29 +14,33 @@ Haraka v4.0.0-alpha.18 or later (it needs the video call provider interface that
 
 ```sh
 cd /path/to/haraka
-npm install haraka-plugin-jitsi
+npm install haraka-plugin-jitsi haraka@next
 echo "jitsi" >> config/plugins
 ```
+
+Name `haraka` too: until 4.0.0 is out, npm resolves the plugin's `haraka` dependency to `4.0.0-dev.0`, which sorts
+above every alpha and has no video call provider interface.
 
 ## JaaS by 8x8
 
 1. Sign up at https://jaas.8x8.vc. The free tier covers up to 25 monthly active users.
-2. Make an API key: a 4096-bit RSA key pair, as [8x8 documents](https://developer.8x8.com/jaas/docs/api-keys-generate-add):
-   ```sh
-   ssh-keygen -t rsa -b 4096 -m PEM -f jitsi.key
-   openssl rsa -in jitsi.key -pubout -outform PEM -out jitsi.key.pub
-   ```
-3. In the JaaS console, open **API Keys**, add the public key (`jitsi.key.pub`), and note the key id (`kid`) it shows.
+2. In the console, open **API Keys** and choose **Add API Key**. The console makes the key pair and downloads it: a
+   private key (`<name>.pk`) and a public key (`<name>.pub`). To use your own pair instead, upload the public half
+   ([8x8's guide](https://developer.8x8.com/jaas/docs/api-keys-generate-add)).
+3. Note two values from that page: the **App ID** (`vpaas-magic-cookie-...`) and the key's **ID**, the full
+   `vpaas-magic-cookie-.../<short id>` in the ID column. The key's title is only a label; Haraka needs the ID.
 4. Put the private key where Haraka can read it and nothing else can (`chmod 600`, owned by the Haraka user), then
    `config/jitsi.ini`:
    ```ini
    [main]
    mode = jaas
    app_id = vpaas-magic-cookie-...     ; the App ID from the console
-   kid = vpaas-magic-cookie-.../...    ; the key id beside the uploaded public key
-   private_key = ${file:/srv/haraka/config/jitsi.key}
+   kid = vpaas-magic-cookie-.../...    ; the key's full ID
+   private_key = ${file:/srv/haraka/config/jitsi.pk}
    ```
-5. Restart Haraka, open a booking page in webmail (Settings → Booking pages) and tick **Video call**.
+5. Turn off **Allow meeting participants to join unauthenticated** at the top of the API Keys page. Every visitor
+   arrives with a token Haraka signed, so this leaves rooms closed to anyone else.
+6. Restart Haraka, open a booking page in webmail (Settings → Booking pages) and tick **Video call**.
 
 ## Self-hosted Jitsi
 
@@ -66,6 +70,14 @@ A Jitsi room exists when someone joins it with a token, so there is nothing to c
 
 `config check` refuses a `jitsi.ini` it cannot use (a missing key, or a self-hosted setup without a secret). A second
 video provider plugin on the same server fails the start, naming both.
+
+## When a call will not open
+
+The browser console of the meeting page says why:
+
+- `JWT error: Invalid signature`: `kid` is not the ID of the key whose private half is in `private_key`.
+- A visitor sees "not open yet" or "has ended": Haraka's window is 15 minutes before the start to 1 hour after the end.
+- A host sees the sign-in page: the host link needs a webmail session as the page's owner.
 
 ## Links
 
