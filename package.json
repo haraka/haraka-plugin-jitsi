@@ -1,0 +1,81 @@
+{
+  "name": "haraka-plugin-jitsi",
+  "version": "0.1.0",
+  "description": "Jitsi video calls for Haraka v4 booking pages (JaaS by 8x8 or self-hosted Jitsi)",
+  "main": "./index.js",
+  "files": [
+    "CHANGELOG.md",
+    "config",
+    "index.js",
+    "lib",
+    "types"
+  ],
+  "scripts": {
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "format": "npm run prettier:fix && npm run lint:fix",
+    "lint": "eslint *.js lib test",
+    "lint:fix": "eslint --fix *.js lib test",
+    "prettier": "npx prettier . --check",
+    "prettier:fix": "npx prettier . --write --log-level=warn",
+    "qlty": "qlty smells --all",
+    "test": "npm run test:types && node --test test/*.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"index.js\" --test-coverage-include=\"lib/*.js\" test/*.js",
+    "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"index.js\" --test-coverage-include=\"lib/*.js\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.js",
+    "versions": "npx npm-dep-mgr check",
+    "versions:fix": "npx npm-dep-mgr update",
+    "test:types": "npm run types && tsc -p test/types",
+    "types": "tsc -p tsconfig.json",
+    "prepack": "npm run types"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haraka/haraka-plugin-jitsi.git"
+  },
+  "keywords": [
+    "haraka",
+    "haraka-plugin",
+    "jitsi",
+    "jaas",
+    "video",
+    "booking"
+  ],
+  "author": "Welcome Member <haraka.team@gmail.com>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/haraka/haraka-plugin-jitsi/issues"
+  },
+  "homepage": "https://github.com/haraka/haraka-plugin-jitsi#readme",
+  "peerDependencies": {
+    "haraka": ">=4.0.0-alpha.17"
+  },
+  "devDependencies": {
+    "@haraka/eslint-config": "^3.0.1",
+    "@types/node": "^26.6.11",
+    "haraka": "4.0.0-alpha.17",
+    "haraka-suite": "4.0.0-alpha.17",
+    "typescript": "^7.0.2"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "semi": false
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./lib/jaas": {
+      "types": "./types/lib/jaas.d.ts",
+      "default": "./lib/jaas.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
